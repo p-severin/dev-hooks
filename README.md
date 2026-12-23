@@ -15,6 +15,9 @@ repos:
       - id: comment-ban
       - id: pii-fixtures
       - id: forbid-env-files
+      - id: type-ignore-codes
+      - id: agents-headings
+      - id: function-line-limit
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.4
@@ -120,6 +123,30 @@ Checked suffixes are `.py` and `.pyi`. JavaScript and TypeScript are not checked
 
 `--exclude` adds a glob. The hook already skips migration revisions and paths under `generated`.
 
+## type-ignore-codes
+
+The hook reads `# type: ignore` and `# ty: ignore` comments in `.py` and `.pyi` files.
+
+A comment stays when it uses `# type: ignore[ty:<rule>]` and a reason on the same line. Several codes may share one pair of brackets when each code starts with `ty:`. Example: `import ujson  # type: ignore[ty:unresolved-import] optional C extension`.
+
+The hook rejects `# ty: ignore`, a bare `# type: ignore`, empty `# type: ignore[]`, a code without the `ty:` prefix, and a typed ignore with no reason after `]`.
+
+`--exclude` adds a glob. The hook already skips migration revisions and paths under `generated`.
+
+## agents-headings
+
+The hook rejects a level-2 heading (`## Title`) that appears twice in a Markdown file. Pre-commit passes `AGENTS.md` by default. The CLI checks any path you pass.
+
+A `##` line inside a fenced code block is ignored, including fences that use backticks or tildes.
+
+## function-line-limit
+
+The hook parses `.py` and `.pyi` files and counts nonblank lines in every `def` and `async def`, from the `def` line through the last line of the function.
+
+A function fails when that count is over `--limit`. The default limit is `120`. Blank lines do not count. Nested functions are counted on their own span and also sit inside the outer span.
+
+`--exclude` adds a glob. The hook already skips migration revisions and paths under `generated`.
+
 ## pii-fixtures
 
 The default globs are `tests/**`, `**/tests/**`, and `**/fixtures/**`.
@@ -154,4 +181,4 @@ Keep any CI that publishes a lower baseline, reads a pull request label, or clas
 
 Keep a same-commit guard if you still want to stop a baseline count from rising in the commit that grows the file. This hook treats the baseline it reads as the ceiling. It does not compare that file with `HEAD`.
 
-Keep exclude globs that are specific to one repo, and keep local hooks that are not these four.
+Keep exclude globs that are specific to one repo, and keep local hooks that are not these seven.

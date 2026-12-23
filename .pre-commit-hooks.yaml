@@ -22,3 +22,21 @@
   entry: forbid-env-files
   language: python
   types: [file]
+- id: type-ignore-codes
+  name: type ignore codes
+  description: Require # type: ignore[ty:<rule>] <reason> and forbid bare type: ignore or ty: ignore
+  entry: type-ignore-codes
+  language: python
+  types_or: [python, pyi]
+- id: agents-headings
+  name: agents headings
+  description: Reject duplicate level-2 headings in AGENTS.md
+  entry: agents-headings
+  language: python
+  files: (^|/)AGENTS\.md$
+- id: function-line-limit
+  name: function line limit
+  description: Reject Python functions exceeding the nonblank line limit
+  entry: function-line-limit
+  language: python
+  types_or: [python, pyi]
