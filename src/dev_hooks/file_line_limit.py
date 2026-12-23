@@ -16,6 +16,31 @@ if TYPE_CHECKING:
 DEFAULT_MAX_LINES = 400
 DEFAULT_MAX_TEST_LINES = 600
 
+SKIP_SUFFIXES = frozenset(
+    {
+        ".cfg",
+        ".conf",
+        ".css",
+        ".csv",
+        ".htm",
+        ".html",
+        ".ini",
+        ".json",
+        ".jsonl",
+        ".markdown",
+        ".md",
+        ".rst",
+        ".scss",
+        ".svg",
+        ".toml",
+        ".tsv",
+        ".txt",
+        ".xml",
+        ".yaml",
+        ".yml",
+    }
+)
+
 SPLIT_ADVICE = (
     "Split by domain responsibility (models/types, parsing, I/O, CLI, orchestration).\n"
     "When a module grows past the limit, turn it into a package "
@@ -24,6 +49,13 @@ SPLIT_ADVICE = (
     "*_part2.py), mechanical re-export shims, or compress code onto single lines "
     "just to bypass the limit."
 )
+
+
+def skips_line_limit(relative: str) -> bool:
+    parts = relative.replace("\\", "/").split("/")
+    if "fixtures" in parts[:-1]:
+        return True
+    return Path(parts[-1]).suffix.lower() in SKIP_SUFFIXES
 
 
 def is_test_file(relative: str) -> bool:
@@ -91,7 +123,7 @@ def check_paths(
         if relative in seen:
             continue
         seen.add(relative)
-        if matches(relative, patterns):
+        if matches(relative, patterns) or skips_line_limit(relative):
             continue
         candidate = path if path.is_absolute() else root / path
         findings.extend(
@@ -131,7 +163,7 @@ def _parser() -> argparse.ArgumentParser:
         "--exclude",
         action="append",
         default=[],
-        help="Extra glob skipped in addition to lockfiles, generated code, and migrations.",
+        help="Extra glob skipped in addition to the default skips.",
     )
     return parser
 

@@ -134,6 +134,73 @@ def test_extra_exclude_skips_only_that_glob(tmp_path: Path) -> None:
     assert _check(tmp_path, "src/big.py", excludes=("notes/**",))
 
 
+def test_fixtures_directory_files_are_skipped(tmp_path: Path) -> None:
+    relatives = (
+        "tests/fixtures/page.py",
+        "tests/fixtures/page.html",
+        "tests/fixtures/data.json",
+    )
+    for relative in relatives:
+        _write_lines(tmp_path, relative, 601)
+        assert _check(tmp_path, relative) == []
+
+
+def test_nested_fixtures_directory_is_skipped(tmp_path: Path) -> None:
+    relative = "scraping/tests/fixtures/capture.py"
+    _write_lines(tmp_path, relative, 601)
+    assert _check(tmp_path, relative) == []
+    py_relative = "src/fixtures/app.py"
+    _write_lines(tmp_path, py_relative, 401)
+    assert _check(tmp_path, py_relative) == []
+
+
+def test_fixtures_filename_still_enforces_source_limit(tmp_path: Path) -> None:
+    _write_lines(tmp_path, "src/fixtures.py", 400)
+    assert _check(tmp_path, "src/fixtures.py") == []
+    _write_lines(tmp_path, "src/fixtures.py", 401)
+    assert _check(tmp_path, "src/fixtures.py") == [
+        "src/fixtures.py: 401 lines (limit 400)"
+    ]
+
+
+def test_non_code_suffixes_are_skipped(tmp_path: Path) -> None:
+    relatives = (
+        "docs/guide.md",
+        "docs/guide.MD",
+        "data/payload.json",
+        "data/payload.JSON",
+        "pages/index.html",
+        "static/app.css",
+        "config/app.toml",
+        "config/app.yml",
+    )
+    for relative in relatives:
+        _write_lines(tmp_path, relative, 401)
+        assert _check(tmp_path, relative) == []
+
+
+def test_source_py_and_sh_use_the_source_limit(tmp_path: Path) -> None:
+    _write_lines(tmp_path, "src/app.py", 400)
+    assert _check(tmp_path, "src/app.py") == []
+    _write_lines(tmp_path, "src/app.py", 401)
+    assert _check(tmp_path, "src/app.py") == ["src/app.py: 401 lines (limit 400)"]
+    _write_lines(tmp_path, "scripts/run.sh", 400)
+    assert _check(tmp_path, "scripts/run.sh") == []
+    _write_lines(tmp_path, "scripts/run.sh", 401)
+    assert _check(tmp_path, "scripts/run.sh") == [
+        "scripts/run.sh: 401 lines (limit 400)"
+    ]
+
+
+def test_tests_py_still_uses_the_test_limit(tmp_path: Path) -> None:
+    _write_lines(tmp_path, "tests/test_app.py", 600)
+    assert _check(tmp_path, "tests/test_app.py") == []
+    _write_lines(tmp_path, "tests/test_app.py", 601)
+    assert _check(tmp_path, "tests/test_app.py") == [
+        "tests/test_app.py: 601 lines (limit 600)"
+    ]
+
+
 def test_cli_prints_counts_and_split_advice(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
