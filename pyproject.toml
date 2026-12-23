@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dev-hooks"
-version = "0.3.1"
+version = "0.3.2"
 description = "Shared pre-commit hooks for file size, comments, fixture data, secret files, type ignores, AGENTS.md headings, function length, pytest skip reasons, and test sleeps."
 readme = "README.md"
 requires-python = ">=3.11"

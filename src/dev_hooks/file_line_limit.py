@@ -13,7 +13,7 @@ from dev_hooks.tokens import DEFAULT_EXCLUDES
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-DEFAULT_MAX_LINES = 400
+DEFAULT_MAX_LINES = 500
 DEFAULT_MAX_TEST_LINES = 600
 
 SKIP_SUFFIXES = frozenset(
@@ -41,7 +41,7 @@ SKIP_SUFFIXES = frozenset(
     }
 )
 
-SPLIT_ADVICE = (
+SPLIT_GUIDANCE = (
     "Split by domain responsibility (models/types, parsing, I/O, CLI, orchestration).\n"
     "When a module grows past the limit, turn it into a package "
     "(<module>/__init__.py + cohesive submodules) while preserving its public API.\n"
@@ -49,6 +49,17 @@ SPLIT_ADVICE = (
     "*_part2.py), mechanical re-export shims, or compress code onto single lines "
     "just to bypass the limit."
 )
+
+
+def split_advice(max_lines: int, max_test_lines: int) -> str:
+    return (
+        f"Source files fail above {max_lines} lines. "
+        f"Test files fail above {max_test_lines} lines.\n"
+        f"{SPLIT_GUIDANCE}"
+    )
+
+
+SPLIT_ADVICE = split_advice(DEFAULT_MAX_LINES, DEFAULT_MAX_TEST_LINES)
 
 
 def skips_line_limit(relative: str) -> bool:
@@ -191,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     print("\n".join(findings), file=sys.stderr)
     print(file=sys.stderr)
-    print(SPLIT_ADVICE, file=sys.stderr)
+    print(split_advice(args.max_lines, args.max_test_lines), file=sys.stderr)
     return 1
 
 

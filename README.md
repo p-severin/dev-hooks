@@ -99,7 +99,7 @@ An existing violation stays out of the build when you name the file and the code
 
 This is the default file-size guardrail. The count is the number of physical lines: `len(text.splitlines())`.
 
-A checked file fails when the count is over `--max-lines`. The default is `400`. A test file fails when the count is over `--max-test-lines`. The default is `600`. A test file is a path under a `tests/` directory, or a Python file named `test_*.py` or `*_test.py`.
+A checked file fails when the count is over `--max-lines`. The default is `500`. A test file fails when the count is over `--max-test-lines`. The default is `600`. A test file is a path under a `tests/` directory, or a Python file named `test_*.py` or `*_test.py`.
 
 The hook skips binary files, lockfiles, paths under `generated`, migration revisions in `migrations/versions` and `alembic/versions`, and `*_pb2.py` modules.
 
