@@ -3,6 +3,8 @@ from pathlib import Path
 import pytest
 
 from dev_hooks.file_line_limit import (
+    DEFAULT_MAX_LINES,
+    DEFAULT_MAX_TEST_LINES,
     SPLIT_ADVICE,
     check_paths,
     is_test_file,
@@ -24,8 +26,8 @@ def _check(
     root: Path,
     relative: str,
     *,
-    max_lines: int = 400,
-    max_test_lines: int = 600,
+    max_lines: int = DEFAULT_MAX_LINES,
+    max_test_lines: int = DEFAULT_MAX_TEST_LINES,
     excludes: tuple[str, ...] = (),
 ) -> list[str]:
     return check_paths(
@@ -45,14 +47,19 @@ def test_line_count_uses_physical_splitlines() -> None:
     assert line_count("one\n\ntwo") == 3
 
 
-def test_source_file_at_400_lines_passes(tmp_path: Path) -> None:
-    _write_lines(tmp_path, "src/app.py", 400)
+def test_default_source_limit_is_500() -> None:
+    assert DEFAULT_MAX_LINES == 500
+    assert DEFAULT_MAX_TEST_LINES == 600
+
+
+def test_source_file_at_500_lines_passes(tmp_path: Path) -> None:
+    _write_lines(tmp_path, "src/app.py", 500)
     assert _check(tmp_path, "src/app.py") == []
 
 
-def test_source_file_at_401_lines_fails(tmp_path: Path) -> None:
-    _write_lines(tmp_path, "src/app.py", 401)
-    assert _check(tmp_path, "src/app.py") == ["src/app.py: 401 lines (limit 400)"]
+def test_source_file_at_501_lines_fails(tmp_path: Path) -> None:
+    _write_lines(tmp_path, "src/app.py", 501)
+    assert _check(tmp_path, "src/app.py") == ["src/app.py: 501 lines (limit 500)"]
 
 
 def test_file_under_tests_uses_the_test_limit(tmp_path: Path) -> None:
@@ -70,9 +77,9 @@ def test_test_file_at_601_lines_fails(tmp_path: Path) -> None:
 
 
 def test_test_name_patterns_use_the_test_limit(tmp_path: Path) -> None:
-    _write_lines(tmp_path, "src/test_parser.py", 401)
+    _write_lines(tmp_path, "src/test_parser.py", 501)
     assert _check(tmp_path, "src/test_parser.py") == []
-    _write_lines(tmp_path, "src/parser_test.py", 401)
+    _write_lines(tmp_path, "src/parser_test.py", 501)
     assert _check(tmp_path, "src/parser_test.py") == []
     _write_lines(tmp_path, "src/test_parser.py", 601)
     assert _check(tmp_path, "src/test_parser.py") == [
@@ -113,7 +120,7 @@ def test_lockfile_codegen_and_migration_are_skipped(tmp_path: Path) -> None:
         "assets/logo.png",
     )
     for relative in relatives:
-        _write_lines(tmp_path, relative, 401)
+        _write_lines(tmp_path, relative, 501)
         assert _check(tmp_path, relative) == []
 
 
@@ -123,13 +130,13 @@ def test_binary_file_is_skipped(tmp_path: Path) -> None:
     target.write_bytes(b"\x00\x01" * 500)
     assert _check(tmp_path, "src/blob.dat") == []
     latin = tmp_path / "src" / "legacy.txt"
-    latin.write_bytes(b"\xff\xfe not utf-8\n" * 401)
+    latin.write_bytes(b"\xff\xfe not utf-8\n" * 501)
     assert _check(tmp_path, "src/legacy.txt") == []
 
 
 def test_extra_exclude_skips_only_that_glob(tmp_path: Path) -> None:
-    _write_lines(tmp_path, "notes/big.py", 401)
-    _write_lines(tmp_path, "src/big.py", 401)
+    _write_lines(tmp_path, "notes/big.py", 501)
+    _write_lines(tmp_path, "src/big.py", 501)
     assert _check(tmp_path, "notes/big.py", excludes=("notes/**",)) == []
     assert _check(tmp_path, "src/big.py", excludes=("notes/**",))
 
@@ -150,16 +157,16 @@ def test_nested_fixtures_directory_is_skipped(tmp_path: Path) -> None:
     _write_lines(tmp_path, relative, 601)
     assert _check(tmp_path, relative) == []
     py_relative = "src/fixtures/app.py"
-    _write_lines(tmp_path, py_relative, 401)
+    _write_lines(tmp_path, py_relative, 501)
     assert _check(tmp_path, py_relative) == []
 
 
 def test_fixtures_filename_still_enforces_source_limit(tmp_path: Path) -> None:
-    _write_lines(tmp_path, "src/fixtures.py", 400)
+    _write_lines(tmp_path, "src/fixtures.py", 500)
     assert _check(tmp_path, "src/fixtures.py") == []
-    _write_lines(tmp_path, "src/fixtures.py", 401)
+    _write_lines(tmp_path, "src/fixtures.py", 501)
     assert _check(tmp_path, "src/fixtures.py") == [
-        "src/fixtures.py: 401 lines (limit 400)"
+        "src/fixtures.py: 501 lines (limit 500)"
     ]
 
 
@@ -175,20 +182,20 @@ def test_non_code_suffixes_are_skipped(tmp_path: Path) -> None:
         "config/app.yml",
     )
     for relative in relatives:
-        _write_lines(tmp_path, relative, 401)
+        _write_lines(tmp_path, relative, 501)
         assert _check(tmp_path, relative) == []
 
 
 def test_source_py_and_sh_use_the_source_limit(tmp_path: Path) -> None:
-    _write_lines(tmp_path, "src/app.py", 400)
+    _write_lines(tmp_path, "src/app.py", 500)
     assert _check(tmp_path, "src/app.py") == []
-    _write_lines(tmp_path, "src/app.py", 401)
-    assert _check(tmp_path, "src/app.py") == ["src/app.py: 401 lines (limit 400)"]
-    _write_lines(tmp_path, "scripts/run.sh", 400)
+    _write_lines(tmp_path, "src/app.py", 501)
+    assert _check(tmp_path, "src/app.py") == ["src/app.py: 501 lines (limit 500)"]
+    _write_lines(tmp_path, "scripts/run.sh", 500)
     assert _check(tmp_path, "scripts/run.sh") == []
-    _write_lines(tmp_path, "scripts/run.sh", 401)
+    _write_lines(tmp_path, "scripts/run.sh", 501)
     assert _check(tmp_path, "scripts/run.sh") == [
-        "scripts/run.sh: 401 lines (limit 400)"
+        "scripts/run.sh: 501 lines (limit 500)"
     ]
 
 
@@ -205,18 +212,21 @@ def test_cli_prints_counts_and_split_advice(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
-    _write_lines(tmp_path, "src/app.py", 401)
-    _write_lines(tmp_path, "src/ok.py", 400)
+    _write_lines(tmp_path, "src/app.py", 501)
+    _write_lines(tmp_path, "src/ok.py", 500)
     assert main(["src/app.py", "src/ok.py"]) == 1
     err = capsys.readouterr().err
-    assert "src/app.py: 401 lines (limit 400)" in err
+    assert "src/app.py: 501 lines (limit 500)" in err
     assert "src/ok.py" not in err
     assert err.count(SPLIT_ADVICE) == 1
+    assert "Source files fail above 500 lines" in err
+    assert "Test files fail above 600 lines" in err
     assert "helpers.py" in err
     assert "utils.py" in err
     assert "misc.py" in err
     assert "common.py" in err
     assert "*_part2.py" in err
+    assert "mechanical re-export shims" in err
     assert "models/types, parsing, I/O, CLI, orchestration" in err
     assert "<module>/__init__.py" in err
 
