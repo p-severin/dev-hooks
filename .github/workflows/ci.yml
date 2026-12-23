@@ -25,7 +25,7 @@ jobs:
         run: .venv/bin/pyright
       - name: Tests
         run: .venv/bin/pytest
-      - name: Pre-commit
+      - name: Prek
         run: |
           export PATH="$PWD/.venv/bin:$PATH"
-          pre-commit run --all-files
+          prek run --all-files
