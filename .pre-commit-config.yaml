@@ -64,3 +64,35 @@ repos:
         language: system
         types: [file]
         pass_filenames: true
+      - id: type-ignore-codes
+        name: type ignore codes
+        entry: type-ignore-codes
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: true
+      - id: agents-headings
+        name: agents headings
+        entry: agents-headings
+        language: system
+        files: (^|/)AGENTS\.md$
+        pass_filenames: true
+      - id: function-line-limit
+        name: function line limit
+        entry: function-line-limit
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: true
+      - id: pytest-skip-reason
+        name: pytest skip reason
+        entry: pytest-skip-reason
+        language: system
+        types_or: [python, pyi]
+        files: (^|/)tests?/
+        pass_filenames: true
+      - id: no-test-sleep
+        name: no test sleep
+        entry: no-test-sleep
+        language: system
+        types_or: [python, pyi]
+        files: (^|/)tests?/
+        pass_filenames: true
