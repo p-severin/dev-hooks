@@ -2,6 +2,8 @@
 
 Use this repo when a Python project should run the same pre-commit checks as the others. You add one `repo` entry and pin `rev`. Pass `args` only for the limits, globs, and allow lists that belong to that repo. Leave hooks that are specific to one service in that repo.
 
+Keep the consumer config in `.pre-commit-config.yaml`. Both `prek` and `pre-commit` read that file. This repo runs the hooks with `prek`.
+
 ## Add the config
 
 Replace `pin-this-to-a-commit` with the full commit SHA or tag you want to run.
@@ -63,10 +65,12 @@ repos:
 In CI, run:
 
 ```bash
-pre-commit run --all-files
+prek run --all-files
 ```
 
-The gitleaks hook from that repo runs `gitleaks protect --staged`. A commit scans staged changes. On a clean checkout, `pre-commit run --all-files` does not scan older git history. `detect-private-key` still checks the files pre-commit passes.
+A consumer that still uses `pre-commit` can run `pre-commit run --all-files` against the same config.
+
+The gitleaks hook from that repo runs `gitleaks protect --staged`. A commit scans staged changes. On a clean checkout, `prek run --all-files` and `pre-commit run --all-files` do not scan older git history. `detect-private-key` still checks the files the runner passes.
 
 `check-added-large-files` allows files up to 1024 KB and skips HTML fixtures. `end-of-file-fixer` and `trailing-whitespace` skip those fixtures too, because captured pages often have trailing spaces.
 
@@ -99,7 +103,7 @@ A path missing from the baseline fails when the count is over the limit. A path 
 
 The hook reads staged renames with `git diff --cached --find-renames=20%`. A rename keeps the old path's baseline. A rewrite that git does not report as a rename counts as a new file, and that path has no recorded baseline.
 
-Pre-commit passes staged paths on commit. `pre-commit run --all-files` passes every tracked file. The hook checks the paths it receives.
+The runner (`prek` or `pre-commit`) passes staged paths on commit. `prek run --all-files` and `pre-commit run --all-files` pass every tracked file. The hook checks the paths it receives.
 
 `--limit` sets the ceiling for a path that is not in the baseline. The default is `5000`.
 
@@ -137,7 +141,7 @@ The hook rejects `# ty: ignore`, a bare `# type: ignore`, empty `# type: ignore[
 
 ## agents-headings
 
-The hook rejects a level-2 heading (`## Title`) that appears twice in a Markdown file. Pre-commit passes `AGENTS.md` by default. The CLI checks any path you pass.
+The hook rejects a level-2 heading (`## Title`) that appears twice in a Markdown file. The runner (`prek` or `pre-commit`) passes `AGENTS.md` by default. The CLI checks any path you pass.
 
 A `##` line inside a fenced code block is ignored, including fences that use backticks or tildes.
 
@@ -151,7 +155,7 @@ A function fails when that count is over `--limit`. The default limit is `120`. 
 
 ## pytest-skip-reason
 
-The hook parses `.py` and `.pyi` files. Pre-commit passes paths under `test/` or `tests/`.
+The hook parses `.py` and `.pyi` files. The runner (`prek` or `pre-commit`) passes paths under `test/` or `tests/`.
 
 A skip or xfail stays when it names a non-empty reason. For `@pytest.mark.skip`, `@pytest.mark.skipif`, and `@pytest.mark.xfail`, that reason must be the `reason=` keyword. For `pytest.skip(...)` and `pytest.xfail(...)`, a non-empty first positional string or a non-empty `reason=` keyword is enough. Example: `pytest.skip("optional extra missing")`.
 
@@ -161,7 +165,7 @@ The hook rejects a bare marker, an empty call, a blank reason, and a runtime cal
 
 ## no-test-sleep
 
-The hook parses `.py` and `.pyi` files. Pre-commit passes paths under `test/` or `tests/`.
+The hook parses `.py` and `.pyi` files. The runner (`prek` or `pre-commit`) passes paths under `test/` or `tests/`.
 
 The hook rejects `time.sleep(...)`, `asyncio.sleep(...)`, and a bare `sleep(...)` imported from `time` or `asyncio`. `asyncio.sleep(0)` and `asyncio.sleep(0.0)` stay allowed, including `delay=0`.
 
