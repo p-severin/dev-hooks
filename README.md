@@ -99,9 +99,15 @@ An existing violation stays out of the build when you name the file and the code
 
 This is the default file-size guardrail. The count is the number of physical lines: `len(text.splitlines())`.
 
-A source or general file fails when the count is over `--max-lines`. The default is `400`. A test file fails when the count is over `--max-test-lines`. The default is `600`. A test file is a path under a `tests/` directory, or a Python file named `test_*.py` or `*_test.py`.
+A checked file fails when the count is over `--max-lines`. The default is `400`. A test file fails when the count is over `--max-test-lines`. The default is `600`. A test file is a path under a `tests/` directory, or a Python file named `test_*.py` or `*_test.py`.
 
-The hook skips binary files, lockfiles, paths under `generated`, migration revisions in `migrations/versions` and `alembic/versions`, and `*_pb2.py` modules. `--exclude` adds a glob.
+The hook skips binary files, lockfiles, paths under `generated`, migration revisions in `migrations/versions` and `alembic/versions`, and `*_pb2.py` modules.
+
+The hook also skips a path when any directory segment is `fixtures`. The filename itself does not count, so `src/fixtures.py` is still checked.
+
+The hook also skips a file whose suffix, compared without regard to case, is one of `.md`, `.markdown`, `.rst`, `.txt`, `.json`, `.jsonl`, `.html`, `.htm`, `.xml`, `.svg`, `.css`, `.scss`, `.toml`, `.yaml`, `.yml`, `.csv`, `.tsv`, `.ini`, `.cfg`, or `.conf`.
+
+`--exclude` adds a glob.
 
 A failing run prints `<path>: <N> lines (limit <M>)` for each file, then one split instruction. Split by domain responsibility. When a module grows past the limit, turn it into a package and keep the public API. Do not hide the extra lines in `helpers.py`, `utils.py`, `misc.py`, `common.py`, or `*_part2.py`.
 
