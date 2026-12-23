@@ -18,6 +18,8 @@ repos:
       - id: type-ignore-codes
       - id: agents-headings
       - id: function-line-limit
+      - id: pytest-skip-reason
+      - id: no-test-sleep
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.4
@@ -147,6 +149,24 @@ A function fails when that count is over `--limit`. The default limit is `120`. 
 
 `--exclude` adds a glob. The hook already skips migration revisions and paths under `generated`.
 
+## pytest-skip-reason
+
+The hook parses `.py` and `.pyi` files. Pre-commit passes paths under `test/` or `tests/`.
+
+A skip or xfail stays when it names a non-empty reason. For `@pytest.mark.skip`, `@pytest.mark.skipif`, and `@pytest.mark.xfail`, that reason must be the `reason=` keyword. For `pytest.skip(...)` and `pytest.xfail(...)`, a non-empty first positional string or a non-empty `reason=` keyword is enough. Example: `pytest.skip("optional extra missing")`.
+
+The hook rejects a bare marker, an empty call, a blank reason, and a runtime call with no reason.
+
+`--exclude` adds a glob. The hook already skips migration revisions and paths under `generated`.
+
+## no-test-sleep
+
+The hook parses `.py` and `.pyi` files. Pre-commit passes paths under `test/` or `tests/`.
+
+The hook rejects `time.sleep(...)`, `asyncio.sleep(...)`, and a bare `sleep(...)` imported from `time` or `asyncio`. `asyncio.sleep(0)` and `asyncio.sleep(0.0)` stay allowed, including `delay=0`.
+
+`--exclude` adds a glob. The hook already skips migration revisions and paths under `generated`.
+
 ## pii-fixtures
 
 The default globs are `tests/**`, `**/tests/**`, and `**/fixtures/**`.
@@ -181,4 +201,4 @@ Keep any CI that publishes a lower baseline, reads a pull request label, or clas
 
 Keep a same-commit guard if you still want to stop a baseline count from rising in the commit that grows the file. This hook treats the baseline it reads as the ceiling. It does not compare that file with `HEAD`.
 
-Keep exclude globs that are specific to one repo, and keep local hooks that are not these seven.
+Keep exclude globs that are specific to one repo, and keep local hooks that are not these nine.

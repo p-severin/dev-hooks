@@ -40,3 +40,17 @@
   entry: function-line-limit
   language: python
   types_or: [python, pyi]
+- id: pytest-skip-reason
+  name: pytest skip reason
+  description: Require a non-empty reason on pytest skip/xfail markers and calls
+  entry: pytest-skip-reason
+  language: python
+  types_or: [python, pyi]
+  files: (^|/)tests?/
+- id: no-test-sleep
+  name: no test sleep
+  description: Forbid time.sleep and non-zero asyncio.sleep calls in tests
+  entry: no-test-sleep
+  language: python
+  types_or: [python, pyi]
+  files: (^|/)tests?/

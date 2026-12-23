@@ -82,3 +82,17 @@ repos:
         language: system
         types_or: [python, pyi]
         pass_filenames: true
+      - id: pytest-skip-reason
+        name: pytest skip reason
+        entry: pytest-skip-reason
+        language: system
+        types_or: [python, pyi]
+        files: (^|/)tests?/
+        pass_filenames: true
+      - id: no-test-sleep
+        name: no test sleep
+        entry: no-test-sleep
+        language: system
+        types_or: [python, pyi]
+        files: (^|/)tests?/
+        pass_filenames: true

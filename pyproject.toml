@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dev-hooks"
 version = "0.2.0"
-description = "Shared pre-commit hooks for file size, comments, fixture data, secret files, type ignores, AGENTS.md headings, and function length."
+description = "Shared pre-commit hooks for file size, comments, fixture data, secret files, type ignores, AGENTS.md headings, function length, pytest skip reasons, and test sleeps."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
@@ -26,6 +26,8 @@ forbid-env-files = "dev_hooks.env_files:main"
 type-ignore-codes = "dev_hooks.type_ignores:main"
 agents-headings = "dev_hooks.agents_headings:main"
 function-line-limit = "dev_hooks.function_lines:main"
+pytest-skip-reason = "dev_hooks.pytest_skip_reason:main"
+no-test-sleep = "dev_hooks.no_test_sleep:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
