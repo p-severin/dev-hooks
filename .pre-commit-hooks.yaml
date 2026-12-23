@@ -1,3 +1,9 @@
+- id: file-line-limit
+  name: file line limit
+  description: Reject a file whose physical line count exceeds the source or test limit
+  entry: file-line-limit
+  language: python
+  types: [file]
 - id: file-token-limit
   name: file token limit
   description: Reject a new file over the token limit and growth past a baseline count

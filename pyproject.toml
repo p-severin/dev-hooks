@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dev-hooks"
-version = "0.2.0"
+version = "0.3.0"
 description = "Shared pre-commit hooks for file size, comments, fixture data, secret files, type ignores, AGENTS.md headings, function length, pytest skip reasons, and test sleeps."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -19,6 +19,7 @@ dev = [
 ]
 
 [project.scripts]
+file-line-limit = "dev_hooks.file_line_limit:main"
 file-token-limit = "dev_hooks.tokens:main"
 comment-ban = "dev_hooks.comments:main"
 pii-fixtures = "dev_hooks.pii:main"

@@ -13,7 +13,7 @@ repos:
   - repo: https://github.com/p-severin/dev-hooks
     rev: pin-this-to-a-commit
     hooks:
-      - id: file-token-limit
+      - id: file-line-limit
       - id: comment-ban
       - id: pii-fixtures
       - id: forbid-env-files
@@ -94,6 +94,18 @@ An existing violation stays out of the build when you name the file and the code
 "src/legacy_parser.py" = ["C901"]
 "src/old_client.py" = ["E722", "BLE001"]
 ```
+
+## file-line-limit
+
+This is the default file-size guardrail. The count is the number of physical lines: `len(text.splitlines())`.
+
+A source or general file fails when the count is over `--max-lines`. The default is `400`. A test file fails when the count is over `--max-test-lines`. The default is `600`. A test file is a path under a `tests/` directory, or a Python file named `test_*.py` or `*_test.py`.
+
+The hook skips binary files, lockfiles, paths under `generated`, migration revisions in `migrations/versions` and `alembic/versions`, and `*_pb2.py` modules. `--exclude` adds a glob.
+
+A failing run prints `<path>: <N> lines (limit <M>)` for each file, then one split instruction. Split by domain responsibility. When a module grows past the limit, turn it into a package and keep the public API. Do not hide the extra lines in `helpers.py`, `utils.py`, `misc.py`, `common.py`, or `*_part2.py`.
+
+`file-token-limit` stays in this repo so an older pin can keep using it. New configs should run `file-line-limit`.
 
 ## file-token-limit
 
@@ -199,10 +211,6 @@ The hook rejects `run.env`, `.env`, any `.env.*` file, and `.claude/settings.loc
 
 ## What you still keep in the consumer repo
 
-Keep `.file-token-baseline.json` in the repo. This hook reads it and does not write it.
+Keep exclude globs that are specific to one repo, and keep local hooks that are not these ten.
 
-Keep any CI that publishes a lower baseline, reads a pull request label, or classifies `github.event.before`. Those steps know the repo's branches and labels. This repo does not ship them.
-
-Keep a same-commit guard if you still want to stop a baseline count from rising in the commit that grows the file. This hook treats the baseline it reads as the ceiling. It does not compare that file with `HEAD`.
-
-Keep exclude globs that are specific to one repo, and keep local hooks that are not these nine.
+If a pin still runs `file-token-limit`, keep `.file-token-baseline.json` in the repo. That hook reads the file and does not write it. Keep any CI that publishes a lower baseline, reads a pull request label, or classifies `github.event.before`. Those steps know the repo's branches and labels. This repo does not ship them. Keep a same-commit guard if you still want to stop a baseline count from rising in the commit that grows the file. That hook treats the baseline it reads as the ceiling. It does not compare that file with `HEAD`.

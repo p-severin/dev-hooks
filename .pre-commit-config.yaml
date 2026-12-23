@@ -39,9 +39,9 @@ repos:
 
   - repo: local
     hooks:
-      - id: file-token-limit
-        name: file token limit
-        entry: file-token-limit
+      - id: file-line-limit
+        name: file line limit
+        entry: file-line-limit
         language: system
         types: [file]
         pass_filenames: true
