@@ -180,3 +180,53 @@ def test_cli_accepts_a_file_without_comments(tmp_path: Path) -> None:
     target = tmp_path / "mod.py"
     target.write_text("value = 1\n", encoding="utf-8")
     assert main([str(target)]) == 0
+
+
+def test_no_docstrings_reports_every_docstring_line() -> None:
+    source = '''\
+"""Module."""
+
+class Lamp:
+    """Class."""
+
+    socket: str
+    """Attribute."""
+
+    async def light(self) -> None:
+        """Method
+        on two lines."""
+'''
+    assert check_source(source, relative="mod.py", no_docstrings=True) == [
+        "mod.py:1: docstring",
+        "mod.py:4: docstring",
+        "mod.py:7: docstring",
+        "mod.py:10: docstring",
+    ]
+    assert check_source(source, relative="mod.py") == []
+
+
+def test_no_docstrings_allows_strings_used_as_values() -> None:
+    source = '''\
+QUERY = """select 1"""
+
+def label() -> str:
+    return """lamp"""
+
+print("""lamp""")
+'''
+    assert check_source(source, relative="mod.py", no_docstrings=True) == []
+
+
+def test_no_docstrings_still_reports_plain_comments() -> None:
+    source = '"""Module."""\n# plain\n'
+    assert check_source(source, relative="mod.py", no_docstrings=True) == [
+        "mod.py:2: plain comment",
+        "mod.py:1: docstring",
+    ]
+
+
+def test_cli_rejects_a_docstring_only_with_the_flag(tmp_path: Path) -> None:
+    target = tmp_path / "mod.py"
+    target.write_text('"""Module."""\n', encoding="utf-8")
+    assert main([str(target)]) == 0
+    assert main(["--no-docstrings", str(target)]) == 1

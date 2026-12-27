@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import io
 import re
 import sys
@@ -60,6 +61,21 @@ def python_findings(source: str, relative: str) -> list[str]:
         return [f"{relative}: {exc}"]
 
 
+def docstring_findings(source: str, relative: str) -> list[str]:
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError) as exc:
+        return [f"{relative}: {exc}"]
+    lines = sorted(
+        node.lineno
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Expr)
+        and isinstance(node.value, ast.Constant)
+        and isinstance(node.value.value, str)
+    )
+    return [f"{relative}:{line}: docstring" for line in lines]
+
+
 def _python_allowed(text: str, line_no: int, lines: Sequence[str]) -> bool:
     if line_no == 1 and text.startswith("#!"):
         return True
@@ -74,17 +90,23 @@ def check_source(
     *,
     relative: str,
     excludes: Sequence[str] = (),
+    no_docstrings: bool = False,
 ) -> list[str]:
     patterns = compile_globs(DEFAULT_EXCLUDES + tuple(excludes))
     if matches(relative, patterns):
         return []
     suffix = Path(relative).suffix.lower()
-    if suffix in _PYTHON:
-        return python_findings(source, relative)
-    return []
+    if suffix not in _PYTHON:
+        return []
+    findings = python_findings(source, relative)
+    if no_docstrings:
+        findings.extend(docstring_findings(source, relative))
+    return findings
 
 
-def check_path(path: Path, root: Path, excludes: Sequence[str]) -> list[str]:
+def check_path(
+    path: Path, root: Path, excludes: Sequence[str], *, no_docstrings: bool = False
+) -> list[str]:
     relative = relative_of(path, root)
     candidate = path if path.is_absolute() else root / path
     suffix = Path(relative).suffix.lower()
@@ -96,7 +118,9 @@ def check_path(path: Path, root: Path, excludes: Sequence[str]) -> list[str]:
         source = _read(candidate)
     except (OSError, SyntaxError, UnicodeError) as exc:
         return [f"{relative}: {exc}"]
-    return check_source(source, relative=relative, excludes=excludes)
+    return check_source(
+        source, relative=relative, excludes=excludes, no_docstrings=no_docstrings
+    )
 
 
 def _read(path: Path) -> str:
@@ -107,8 +131,9 @@ def _read(path: Path) -> str:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Reject code comments in Python. Docstrings stay. Tool directives, "
-            "a shebang, and a whole-line coding cookie stay."
+            "Reject code comments in Python. Docstrings stay unless "
+            "--no-docstrings is set. Tool directives, a shebang, and a "
+            "whole-line coding cookie stay."
         )
     )
     parser.add_argument(
@@ -120,6 +145,11 @@ def _parser() -> argparse.ArgumentParser:
         default=[],
         help="Extra glob skipped in addition to migrations and generated files.",
     )
+    parser.add_argument(
+        "--no-docstrings",
+        action="store_true",
+        help="Also reject docstrings and other strings used as a statement.",
+    )
     return parser
 
 
@@ -130,7 +160,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         findings: list[str] = []
         for path in args.paths:
-            findings.extend(check_path(Path(path), root, args.exclude))
+            findings.extend(
+                check_path(
+                    Path(path), root, args.exclude, no_docstrings=args.no_docstrings
+                )
+            )
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 1

@@ -141,6 +141,15 @@ The error tells you how to split the file. For Markdown it tells you to link sub
 
 The hook rejects comments in Python. Docstrings stay, because they are strings.
 
+`--no-docstrings` also rejects docstrings, and any other string that stands alone as a statement:
+
+```yaml
+      - id: comment-ban
+        args: [--no-docstrings]
+```
+
+Some libraries read docstrings at run time, for example to describe a CLI command, an API endpoint, or an agent tool. Pass that text as an argument instead, or skip the file with `--exclude`.
+
 A comment stays when its text starts with `noqa`, `type: ignore`, `pyright:`, `pragma:`, `fmt:`, `ruff:`, `isort:`, or `pylint:`. A shebang on line 1 stays. A coding cookie stays only when all three are true. The comment is the whole line. The line is line 1 or line 2. The line matches PEP 263, which is `coding` followed by `:` or `=` and an encoding name. An inline note such as `x = 1  # coding: utf-8 note` fails.
 
 Checked suffixes are `.py` and `.pyi`. JavaScript and TypeScript are not checked.
